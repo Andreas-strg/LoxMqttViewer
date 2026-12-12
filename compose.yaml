@@ -1,0 +1,18 @@
+services:
+  loxmqtviewer:
+    container_name: loxMqttViewer
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    restart: unless-stopped
+    ports:
+      - 4567:8000
+    # Values come from .env next to this file (see .env.example).
+    environment:
+      - MQTT_URL=${MQTT_URL:-}
+      - MQTT_USERNAME=${MQTT_USERNAME:-}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:-}
+      - WEB_USERNAME=${WEB_USERNAME:-admin}
+      - WEB_PASSWORD=${WEB_PASSWORD:-}
+      - TZ=Europe/Berlin
+networks: {}

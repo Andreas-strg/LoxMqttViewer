@@ -1,0 +1,5 @@
+/target
+/dist
+/config.json
+.env
+Thumbs.db

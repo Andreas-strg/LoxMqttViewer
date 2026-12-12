@@ -1,0 +1,5 @@
+# The image only needs the prebuilt app and the start scripts.
+*
+!LoxMqttViewer.html
+!docker/start.sh
+!docker/healthcheck.sh
