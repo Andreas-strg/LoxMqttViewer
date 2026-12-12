@@ -1,23 +1,24 @@
 # loxMqttViewer
 
+[Deutsch](README.de.md) | **English**
+
 ![LoxMqttViewer](screenshot.jpg)
 
-MQTT Viewer optimiert für die Verwendung mit [loxMqttRelay](https://github.com/Jakob-Gliwa/loxMqttRelay) oder **[Loxberry](https://github.com/LoxBerry-Project/Loxberry)**
+MQTT viewer optimized for use with [loxMqttRelay](https://github.com/Jakob-Gliwa/loxMqttRelay) or **[Loxberry](https://github.com/LoxBerry-Project/Loxberry)**
 
-* Web-Oberfläche in Rust ([Leptos](https://leptos.dev), läuft als WebAssembly im Browser).
+- Web interface written in Rust ([Leptos](https://leptos.dev), runs as WebAssembly in the browser).
+- The browser connects directly to the broker via **MQTT over WebSocket**; there is no backend.
+- The special syntax required for Loxone inputs is taken into account; JSON messages are split into their fields.
+- Search filter as regex (case-insensitive) across topic, value and original message.
+- "Baumansicht" (tree view) switch: topics are grouped hierarchically by their `/` levels; levels can be expanded and collapsed with a click.
+- At most 500 rows are displayed; the filter searches all messages.
+- The switches (Loxone syntax, sort by date, tree view) are stored in the browser and in the URL (`#lox=1&datum=1&baum=0`).
 
-* Der Browser verbindet sich direkt per **MQTT über WebSocket** mit dem Broker, es gibt kein Backend.
-- Die spezielle Syntax bei den Loxone Eingängen nötig ist wird berücksichtigt, json Nachrichten werden aufgeteilt
+The user interface is in German.
 
-- Suchfilter als Regex (Groß-/Kleinschreibung egal) über Topic, Wert und Originalnachricht.
+## Option 1: Docker Compose
 
-- Es werden höchstens 500 Zeilen angezeigt; der Filter durchsucht alle.
-
-- 
-
-## Variante 1: Docker Compose
-
-```docker
+```yaml
 services:
   loxmqttviewer:
     container_name: loxMqttViewer
@@ -25,6 +26,7 @@ services:
     restart: unless-stopped
     ports:
       - 4567:8000
+    environment:
       - MQTT_URL=
       - MQTT_USERNAME=
       - MQTT_PASSWORD=
@@ -33,46 +35,49 @@ services:
       - TZ=Europe/Berlin
 ```
 
-| Variable        | Bedeutung                                                                       |
+The page is then available at `http://<host>:4567`.
+Alternatively, use the `compose.yaml` from the repository and put the values into a `.env` file (template: `.env.example`).
+
+| Variable        | Meaning                                                                         |
 | --------------- | ------------------------------------------------------------------------------- |
-| `MQTT_URL`      | z. B. `ws://192.168.178.25:9001/mqtt`, leer = `ws://<Host der Seite>:9001/mqtt` |
-| `MQTT_USERNAME` | MQTT-Benutzer                                                                   |
-| `MQTT_PASSWORD` | MQTT-Passwort                                                                   |
-| `WEB_PASSWORD`  | optional, aktiviert HTTP Basic Auth für die Seite                               |
-| `WEB_USERNAME`  | Benutzer für Basic Auth, Standard `admin`                                       |
+| `MQTT_URL`      | e.g. `ws://192.168.178.25:9001/mqtt`, empty = `ws://<host of the page>:9001/mqtt` |
+| `MQTT_USERNAME` | MQTT user                                                                       |
+| `MQTT_PASSWORD` | MQTT password                                                                   |
+| `WEB_PASSWORD`  | optional, enables HTTP basic auth for the page                                  |
+| `WEB_USERNAME`  | user for basic auth, default `admin`                                            |
 
-Die MQTT-Zugangsdaten werden als `config.json` an den Browser ausgeliefert.
-Mit `WEB_PASSWORD` ist diese Datei (wie die ganze Seite) passwortgeschützt;
-das Web-Passwort liegt im Container nur als MD5-Crypt-Hash vor.
+The MQTT credentials are delivered to the browser as `config.json`.
+With `WEB_PASSWORD` set, this file (like the whole page) is password-protected;
+inside the container the web password is only stored as an MD5-crypt hash.
 
-Das Image wird bei jedem Push auf `main` von GitHub Actions gebaut und unter
-`ghcr.io/andreas-strg/loxmqttviewer:latest` veröffentlicht (amd64, arm64, armv7).
-Aktualisieren mit `docker compose pull && docker compose up -d`.
-Wer lieber selbst baut, ersetzt `image:` durch `build: .`.
+The image is built by GitHub Actions on every push to `main` and published as
+`ghcr.io/andreas-strg/loxmqttviewer:latest` (amd64, arm64, armv7).
+Update with `docker compose pull && docker compose up -d`.
+To build it yourself, replace `image:` with `build: .`.
 
-Das Image (busybox, ca. 4 MB, < 1 MB RAM) liefert nur die fertige `LoxMqttViewer.html` aus.
-Im Docker-Build wird nichts kompiliert, der Build dauert Sekunden.
-**Nach Code-Änderungen deshalb zuerst `./build-standalone.ps1` ausführen und die
-neue `LoxMqttViewer.html` committen**, sonst enthält das Image die alte Version.
+The image (busybox, about 4 MB, < 1 MB RAM) only serves the prebuilt `LoxMqttViewer.html`.
+Nothing is compiled during the Docker build, so it takes seconds.
+**After code changes, run `./build-standalone.ps1` first and commit the new
+`LoxMqttViewer.html`**, otherwise the image will contain the old version.
 
-## Variante 2: Einzelne HTML-Datei (Doppelklick)
+## Option 2: Single HTML file (double-click)
 
-`LoxMqttViewer.html` öffnen, unter „⚙ Verbindungseinstellungen“
-Broker-URL, Benutzer und Passwort eintragen. Die Einstellungen werden im Browser
-(localStorage) gespeichert
+Open `LoxMqttViewer.html`, then enter the broker URL, user and password under
+"⚙ Verbindungseinstellungen" (connection settings). The settings are stored in the
+browser (localStorage).
 
-## Entwicklung
+## Development
 
 ```
 rustup target add wasm32-unknown-unknown
-cargo test                          # Unit-Tests (MQTT-Codec, JSON-Aufbereitung)
+cargo test                          # unit tests (MQTT codec, JSON processing, tree)
 cargo clippy --all-targets --all-features
-trunk build --release               # Ergebnis in dist/
-./build-standalone.ps1              # erzeugt LoxMqttViewer.html neu
+trunk build --release               # output in dist/
+./build-standalone.ps1              # regenerates LoxMqttViewer.html
 ```
 
-Unter Windows mit dem GNU-Toolchain wird zusätzlich ein vollständiges MinGW im `PATH` benötigt
-(z. B. `winget install BrechtSanders.WinLibs.POSIX.UCRT`).
+On Windows with the GNU toolchain, a complete MinGW in `PATH` is also required
+(e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`).
 
-Für lokale Tests mit `dist/` eine `dist/config.json` anlegen:
+For local testing with `dist/`, create a `dist/config.json`:
 `{"url":"ws://192.168.178.25:9001/mqtt","username":"...","password":"..."}`
