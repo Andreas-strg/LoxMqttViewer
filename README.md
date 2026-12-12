@@ -21,9 +21,7 @@ MQTT Viewer optimiert für die Verwendung mit [loxMqttRelay](https://github.com/
 services:
   loxmqttviewer:
     container_name: loxMqttViewer
-    build:
-      context: .
-      dockerfile: ./Dockerfile
+    image: ghcr.io/andreas-strg/loxmqttviewer:latest
     restart: unless-stopped
     ports:
       - 4567:8000
@@ -47,10 +45,15 @@ Die MQTT-Zugangsdaten werden als `config.json` an den Browser ausgeliefert.
 Mit `WEB_PASSWORD` ist diese Datei (wie die ganze Seite) passwortgeschützt;
 das Web-Passwort liegt im Container nur als MD5-Crypt-Hash vor.
 
+Das Image wird bei jedem Push auf `main` von GitHub Actions gebaut und unter
+`ghcr.io/andreas-strg/loxmqttviewer:latest` veröffentlicht (amd64, arm64, armv7).
+Aktualisieren mit `docker compose pull && docker compose up -d`.
+Wer lieber selbst baut, ersetzt `image:` durch `build: .`.
+
 Das Image (busybox, ca. 4 MB, < 1 MB RAM) liefert nur die fertige `LoxMqttViewer.html` aus.
 Im Docker-Build wird nichts kompiliert, der Build dauert Sekunden.
 **Nach Code-Änderungen deshalb zuerst `./build-standalone.ps1` ausführen und die
-neue `LoxMqttViewer.html` committen**, sonst baut Docker die alte Version.
+neue `LoxMqttViewer.html` committen**, sonst enthält das Image die alte Version.
 
 ## Variante 2: Einzelne HTML-Datei (Doppelklick)
 
