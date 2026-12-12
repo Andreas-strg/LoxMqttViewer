@@ -1,9 +1,11 @@
 services:
   loxmqtviewer:
     container_name: loxMqttViewer
-    build:
-      context: .
-      dockerfile: ./Dockerfile
+    image: ghcr.io/andreas-strg/loxmqttviewer:latest
+    # Selbst bauen statt das fertige Image zu laden:
+    # build:
+    #   context: .
+    #   dockerfile: ./Dockerfile
     restart: unless-stopped
     ports:
       - 4567:8000
